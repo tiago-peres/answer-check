@@ -1,0 +1,27 @@
+{
+  "name": "answer-check",
+  "version": "1.0.0",
+  "description": "Audit an AI assistant's answer claim by claim against its source passages, with deterministic grounding scores.",
+  "type": "module",
+  "main": "src/core.mjs",
+  "bin": {
+    "answer-check": "src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "rag",
+    "evaluation",
+    "grounding",
+    "hallucination",
+    "llm",
+    "anthropic",
+    "cloudflare-workers"
+  ],
+  "author": "Tiago Peres <tiagomartinsperes@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}
