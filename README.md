@@ -2,6 +2,10 @@
 
 Check whether an AI assistant's answer is grounded in the source passages it was allowed to use. You give it the question, the answer and the passages. Every factual claim in the answer comes back marked `supported`, `unsupported` or `contradicted`, with the answer's own words for it, the words of the sources the verdict rests on and one sentence of evidence. The share of supported claims is the score, and any contradicted claim fails the answer.
 
+[![A grounding report: 40%, 2 of 5 claims supported, with one claim unsupported, one supported and one contradicted, each showing the quote from the answer and from the sources](docs/report.png)](https://tiagoperes.com/answer-check/)
+
+A report from the live tool: an answer about a battery pack, checked against its spec sheet.
+
 - **Live tool (free, no sign-up, 6 languages):** https://tiagoperes.com/answer-check/
 - **Companion guide:** [How to Tell If Your Assistant Is Right Nine Times in Ten](https://tiagoperes.com/blog/how-to-tell-if-your-assistant-is-right-nine-times-in-ten/)
 
