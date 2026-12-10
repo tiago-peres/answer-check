@@ -1,7 +1,7 @@
 {
   "name": "answer-check",
   "version": "1.0.0",
-  "description": "Audit an AI assistant's answer claim by claim against its source passages, with deterministic grounding scores.",
+  "description": "Audit an AI assistant's answer claim by claim against its source passages: each claim quotes the answer, quotes are verified in code, and the score is counted from the verdicts.",
   "type": "module",
   "main": "src/core.mjs",
   "bin": {
@@ -19,7 +19,7 @@
     "anthropic",
     "cloudflare-workers"
   ],
-  "author": "Tiago Peres <tiagomartinsperes@gmail.com>",
+  "author": "Tiago Peres (https://tiagoperes.com)",
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0"
