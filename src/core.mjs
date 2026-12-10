@@ -7,6 +7,13 @@
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 
+/**
+ * Room for the answer and for the model's thinking. Claude Haiku 5.5 thinks by
+ * default and that thinking counts toward max_tokens, so a tight cap cuts the
+ * JSON off half way. Effort "low" keeps the thinking short.
+ */
+const MAX_TOKENS = 8000;
+
 export const EXAMPLE_CASE = {
   question: "What is your refund policy for EU business customers?",
   answer:
@@ -121,7 +128,7 @@ export async function checkAnswer({
 
   const response = await client.messages.create({
     model,
-    max_tokens: 1800,
+    max_tokens: MAX_TOKENS,
     system: SYSTEM_PROMPT,
     messages: [
       {
@@ -135,12 +142,20 @@ export async function checkAnswer({
       },
     ],
     output_config: {
+      effort: "low",
       format: {
         type: "json_schema",
         schema: ANSWER_CHECK_SCHEMA,
       },
     },
   });
+
+  if (response.stop_reason === "refusal") {
+    throw new Error("The model declined to process this text");
+  }
+  if (response.stop_reason === "max_tokens") {
+    throw new Error("The result was cut off at max_tokens; shorten the input and try again");
+  }
 
   const textBlock = response.content.find((b) => b.type === "text");
   if (!textBlock || textBlock.type !== "text") {

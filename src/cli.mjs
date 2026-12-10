@@ -8,13 +8,17 @@ const input =
     ? EXAMPLE_CASE
     : JSON.parse(fs.readFileSync(arg, "utf8"));
 
-const result = await checkAnswer({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-  baseURL: process.env.ANTHROPIC_BASE_URL,
-  question: input.question,
-  answer: input.answer,
-  sources: input.sources,
-  language: input.language || "English",
-});
-
-console.log(JSON.stringify(result, null, 2));
+try {
+  const result = await checkAnswer({
+    apiKey: process.env.ANTHROPIC_API_KEY,
+    baseURL: process.env.ANTHROPIC_BASE_URL,
+    question: input.question,
+    answer: input.answer,
+    sources: input.sources,
+    language: input.language || "English",
+  });
+  console.log(JSON.stringify(result, null, 2));
+} catch (err) {
+  console.error(`answer-check: ${err.message}`);
+  process.exitCode = 1;
+}
