@@ -3,12 +3,16 @@ import fs from "node:fs";
 import { EXAMPLE_CASE, checkAnswer } from "./core.mjs";
 
 const arg = process.argv[2];
-const input =
-  !arg || arg === "--example"
-    ? EXAMPLE_CASE
-    : JSON.parse(fs.readFileSync(arg, "utf8"));
 
 try {
+  let input = EXAMPLE_CASE;
+  if (arg && arg !== "--example") {
+    try {
+      input = JSON.parse(fs.readFileSync(arg, "utf8"));
+    } catch (err) {
+      throw new Error(`cannot read ${arg} as JSON (${err.message})`);
+    }
+  }
   const result = await checkAnswer({
     apiKey: process.env.ANTHROPIC_API_KEY,
     baseURL: process.env.ANTHROPIC_BASE_URL,

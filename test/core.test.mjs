@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  ANSWER_CHECK_SCHEMA,
   MAX_CLAIMS,
   buildUserPrompt,
   matchKey,
@@ -108,7 +109,10 @@ test("only a '<' that would open or close a prompt tag is changed", () => {
 test("the prompt ties claims to the answer and writes the evidence in the chosen language", () => {
   const prompt = systemPrompt("German");
   assert.ok(prompt.includes("List only claims the answer itself makes"));
-  assert.ok(prompt.includes("in German saying why"));
+  assert.ok(prompt.includes("in German saying what the sources say"));
+  assert.ok(prompt.includes("the label that follows from that sentence"));
+  const fields = Object.keys(ANSWER_CHECK_SCHEMA.properties.claims.items.properties);
+  assert.ok(fields.indexOf("evidence") < fields.indexOf("verdict"));
   assert.ok(prompt.includes(`at most ${MAX_CLAIMS}`));
 });
 

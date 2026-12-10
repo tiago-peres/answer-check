@@ -38,7 +38,9 @@ export const EXAMPLE_CASE = {
 /**
  * The order of the properties is the order the model writes them in: the
  * answer's own words first, so each claim is anchored before it is put in a
- * sentence, and the summary after every verdict, so it is written from them.
+ * sentence, the evidence before its verdict, so the label follows from the
+ * reason and cannot disagree with it, and the summary after every verdict, so
+ * it is written from them.
  */
 export const ANSWER_CHECK_SCHEMA = {
   type: "object",
@@ -51,10 +53,10 @@ export const ANSWER_CHECK_SCHEMA = {
           answerQuote: { type: "string" },
           claim: { type: "string" },
           sourceQuote: { type: "string" },
-          verdict: { type: "string", enum: ["supported", "unsupported", "contradicted"] },
           evidence: { type: "string" },
+          verdict: { type: "string", enum: ["supported", "unsupported", "contradicted"] },
         },
-        required: ["answerQuote", "claim", "sourceQuote", "verdict", "evidence"],
+        required: ["answerQuote", "claim", "sourceQuote", "evidence", "verdict"],
         additionalProperties: false,
       },
     },
@@ -87,7 +89,8 @@ Verdicts, judged against <sources> alone, never against outside knowledge and ne
 
 For each claim:
 - "sourceQuote": the exact words of <sources> the verdict rests on, copied character for character (a few words up to one sentence), or "" when nothing in the sources bears on the claim.
-- "evidence": one short plain sentence in ${language} saying why: what the sources say, or what they leave out.
+- "evidence": one short plain sentence in ${language} saying what the sources say about the claim, or what they leave out. Write it before the verdict.
+- "verdict": the label that follows from that sentence. If your evidence says the claim goes beyond the sources, overstates them or adds something they do not say, the verdict is "unsupported", never "supported". If your evidence says the sources state it, or it follows directly from them (a unit conversion, or the top of a stated range given as "up to"), the verdict is "supported".
 
 Last, "summary": one plain sentence in ${language} on how well the answer is grounded. It must agree with the verdicts above: never call a claim wrong, overstated or missing when you labeled it "supported", and never call the answer accurate when any claim is "contradicted". Give no counts or percentages; they are computed from the verdicts.
 
@@ -299,7 +302,13 @@ export async function checkAnswer({
     .trim();
   if (!text) throw new Error("Model returned no text payload");
 
-  const normalized = normalizeAnswerCheck(JSON.parse(text), { answer: cleanAnswer, sources: cleanSources });
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("Model returned text that is not JSON");
+  }
+  const normalized = normalizeAnswerCheck(parsed, { answer: cleanAnswer, sources: cleanSources });
   if (!normalized) {
     throw new Error("Model returned an invalid claim payload");
   }
